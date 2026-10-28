@@ -1,10 +1,7 @@
 # This is the main binary. List your C files here.
 add_executable(hello_freertos
     hello_freertos.c
-    )
-
-add_executable(priority_inversion
-    priority_inversion.c
+    
     )
 
 pico_set_program_name(hello_freertos "test")
@@ -22,10 +19,6 @@ target_link_libraries(hello_freertos PRIVATE
   pico_async_context_freertos
   FreeRTOS-Kernel-Heap4
 )
-
-target_link_libraries(
-  priority_inversion PRIVATE pico_stdlib pico_multicore pico_async_context_freertos
-                FreeRTOS-Kernel-Heap4)
 
 # The CYW43 is the Wifi/Bluetooth module. If the board is set to pico_w, this
 # variable will be set and the wireless libraries added.

@@ -76,9 +76,8 @@ void task_supervisor(__unused void *params) {
 
 
 int main(void) {
-
-stdio_init_all();
-sleep_ms(5000); // Give time for TTY to attach.
+  stdio_init_all();
+  sleep_ms(10000); // Give time for TTY to attach.
 
   semaphore = xSemaphoreCreateBinary();
 
