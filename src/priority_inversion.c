@@ -9,9 +9,10 @@ SemaphoreHandle_t semaphore;
 
 
 void task_1(__unused void *params) {
-    vTaskDelay(1000);
+  printf("High priority task entered.\n");
+  vTaskDelay(1000);
     
-    if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
+  if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
   {
     printf("High priority task got the semaphore.\n");
     vTaskDelay(1000 / portTICK_PERIOD_MS);
@@ -30,16 +31,16 @@ void task_1(__unused void *params) {
 }
 
 void task_2(__unused void *params) {
-
-      while (1)
+  printf("Medium priority task entered.\n");
+  while (1)
   {
   }
 }
 
 
 void task_3(__unused void *params) {
-
-if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
+  printf("Low priority task entered.\n");
+  if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
   {
     printf("Low priority task got the semaphore.\n");
     vTaskDelay(1000 / portTICK_PERIOD_MS);
