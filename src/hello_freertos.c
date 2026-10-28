@@ -4,6 +4,7 @@
 #include <task.h>
 #include <pico/sync.h>
 #include <semphr.h>
+#include <pico/cyw43_arch.h>
 
 SemaphoreHandle_t semaphore;
 
@@ -72,11 +73,16 @@ void task_supervisor(__unused void *params) {
     xTaskCreate(task_3, "Task3", configMINIMAL_STACK_SIZE, NULL,
               tskIDLE_PRIORITY, &task_3_handle);
     
+    vTaskDelay(500);
+    while (1)
+    {
+    }
 }
 
 
 int main(void) {
   stdio_init_all();
+  hard_assert(cyw43_arch_init() == PICO_OK);
   sleep_ms(10000); // Give time for TTY to attach.
 
   semaphore = xSemaphoreCreateBinary();
