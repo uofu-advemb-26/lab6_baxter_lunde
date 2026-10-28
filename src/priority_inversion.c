@@ -3,24 +3,13 @@
 #include <stdio.h>
 #include <task.h>
 #include <pico/sync.h>
+#include <semphr.h>
 
-void task_supervisor(__unused void *params) {
+SemaphoreHandle_t semaphore;
 
-    TaskHandle_t task_1_handle, task_2_handle, task_3_handle;
-
-    xTaskCreate(task_1, "Task1", configMINIMAL_STACK_SIZE, NULL,
-              tskIDLE_PRIORITY + 2UL, &task_1_handle);
-
-    xTaskCreate(task_2, "Task2", configMINIMAL_STACK_SIZE, NULL,
-              tskIDLE_PRIORITY + 1UL, &task_2_handle);
-
-    xTaskCreate(task_3, "Task3", configMINIMAL_STACK_SIZE, NULL,
-              tskIDLE_PRIORITY, &task_3_handle);
-    
-}
 
 void task_1(__unused void *params) {
-    vtaskDelay(1000);
+    vTaskDelay(1000);
     
     if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
   {
@@ -69,6 +58,21 @@ if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
 
 }
 
+void task_supervisor(__unused void *params) {
+
+    TaskHandle_t task_1_handle, task_2_handle, task_3_handle;
+
+    xTaskCreate(task_1, "Task1", configMINIMAL_STACK_SIZE, NULL,
+              tskIDLE_PRIORITY + 2UL, &task_1_handle);
+
+    xTaskCreate(task_2, "Task2", configMINIMAL_STACK_SIZE, NULL,
+              tskIDLE_PRIORITY + 1UL, &task_2_handle);
+
+    xTaskCreate(task_3, "Task3", configMINIMAL_STACK_SIZE, NULL,
+              tskIDLE_PRIORITY, &task_3_handle);
+    
+}
+
 
 int main(void) {
 
@@ -80,10 +84,9 @@ sleep_ms(5000); // Give time for TTY to attach.
   const char *rtos_name;
   rtos_name = "FreeRTOS";
   TaskHandle_t task;
-  xTaskCreate(supervisor_task, "Supervisor_thread",
-              MAIN_TASK_STACK_SIZE, NULL, MAIN_TASK_PRIORITY, &task);
+  xTaskCreate( task_supervisor, "Supervisor_thread",
+              configMINIMAL_STACK_SIZE, NULL, tskIDLE_PRIORITY + 4UL, &task);
 
   vTaskStartScheduler();
   return 0;
-}
 }
