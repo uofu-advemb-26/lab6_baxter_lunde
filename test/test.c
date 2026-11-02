@@ -58,12 +58,72 @@ void both_run_busy_same_priority(void) {
     TEST_ASSERT(t2_time > 400000 && t2_time < 600000);
 }
 
+void both_run_yield_same_priority(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_yield, busy_yield, &t1_time, &t2_time, 0, LOW_PRIORITY, LOW_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time > 400000 && t1_time < 600000);
+    TEST_ASSERT(t2_time > 400000 && t2_time < 600000);
+}
+
+void one_busy_one_yield_same_priority(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_busy, busy_yield, &t1_time, &t2_time, 0, LOW_PRIORITY, LOW_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time > 900000);
+    TEST_ASSERT(t2_time < 100000);
+}
+
+void both_run_busy_diff_priority_highest_first(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_busy, busy_busy, &t1_time, &t2_time, 0, HIGH_PRIORITY, LOW_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time > 900000);
+    TEST_ASSERT(t2_time == 0);
+}
+
+void both_run_busy_diff_priority_lowest_first(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_yield, busy_yield, &t1_time, &t2_time, 0, LOW_PRIORITY, HIGH_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time < 100000);
+    TEST_ASSERT(t2_time > 900000);
+}
+
+void both_run_yield_diff_priority_highest_first(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_yield, busy_yield, &t1_time, &t2_time, 0, HIGH_PRIORITY, LOW_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time > 900000);
+    TEST_ASSERT(t2_time == 0);
+}
+
+void both_run_yield_diff_priority_lowest_first(void) {
+    uint64_t t1_time = 0, t2_time = 0;
+    start_thread_test(busy_busy, busy_busy, &t1_time, &t2_time, 0, LOW_PRIORITY, HIGH_PRIORITY);
+
+    // Check that both tasks ran for approximately the same amount of time
+    TEST_ASSERT(t1_time < 100000);
+    TEST_ASSERT(t2_time > 900000);
+}
+
 void test_supervisor(__unused void *params) {   
     while(1) {
         sleep_ms(5000); // Give time for TTY to attach.
         printf("Start tests\n");
         UNITY_BEGIN(); 
         RUN_TEST(both_run_busy_same_priority);
+        RUN_TEST(both_run_yield_same_priority);
+        RUN_TEST(one_busy_one_yield_same_priority);
+        RUN_TEST(both_run_busy_diff_priority_highest_first);
+        RUN_TEST(both_run_busy_diff_priority_lowest_first);
+        RUN_TEST(both_run_yield_diff_priority_lowest_first);
+        RUN_TEST(both_run_yield_diff_priority_highest_first);
         UNITY_END();
     }
 }
