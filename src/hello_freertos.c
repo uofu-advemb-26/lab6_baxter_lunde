@@ -11,6 +11,7 @@ SemaphoreHandle_t semaphore;
 
 void task_1(__unused void *params) {
   printf("High priority task entered.\n");
+  vTaskDelay(1000);
     
   if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
   {
@@ -62,17 +63,17 @@ void task_supervisor(__unused void *params) {
 
     TaskHandle_t task_1_handle, task_2_handle, task_3_handle;
 
-    xTaskCreate(task_1, "Task1", configMINIMAL_STACK_SIZE, NULL,
-              tskIDLE_PRIORITY + 2UL, &task_1_handle);
+    xTaskCreate(task_3, "Task3", configMINIMAL_STACK_SIZE, NULL,
+              tskIDLE_PRIORITY, &task_3_handle);
 
-  vTaskDelay(1000);
+    vTaskDelay(1000);
 
     xTaskCreate(task_2, "Task2", configMINIMAL_STACK_SIZE, NULL,
               tskIDLE_PRIORITY + 1UL, &task_2_handle);
 
-    xTaskCreate(task_3, "Task3", configMINIMAL_STACK_SIZE, NULL,
-              tskIDLE_PRIORITY, &task_3_handle);
-    
+    xTaskCreate(task_1, "Task1", configMINIMAL_STACK_SIZE, NULL,
+              tskIDLE_PRIORITY + 2UL, &task_1_handle);
+
     vTaskDelay(500);
     while (1)
     {
