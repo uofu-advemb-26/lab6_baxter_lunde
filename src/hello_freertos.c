@@ -11,12 +11,10 @@ SemaphoreHandle_t semaphore;
 
 void task_1(__unused void *params) {
   printf("High priority task entered.\n");
-  vTaskDelay(1000);
     
   if (xSemaphoreTake(semaphore, (TickType_t)10) == pdTRUE)
   {
     printf("High priority task got the semaphore.\n");
-    vTaskDelay(1000 / portTICK_PERIOD_MS);
     xSemaphoreGive(semaphore);
     printf("High priority gave back semaphore.\n");
   }
@@ -67,6 +65,8 @@ void task_supervisor(__unused void *params) {
     xTaskCreate(task_1, "Task1", configMINIMAL_STACK_SIZE, NULL,
               tskIDLE_PRIORITY + 2UL, &task_1_handle);
 
+  vTaskDelay(1000);
+
     xTaskCreate(task_2, "Task2", configMINIMAL_STACK_SIZE, NULL,
               tskIDLE_PRIORITY + 1UL, &task_2_handle);
 
@@ -85,7 +85,7 @@ int main(void) {
   hard_assert(cyw43_arch_init() == PICO_OK);
   sleep_ms(10000); // Give time for TTY to attach.
 
-  semaphore = xSemaphoreCreateBinary();
+  semaphore = xSemaphoreCreateMutex();
 
   const char *rtos_name;
   rtos_name = "FreeRTOS";
