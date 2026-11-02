@@ -15,13 +15,14 @@ void busy_busy(__unused void *params) {
 
 void busy_yield(__unused void *params) {
   for (int i = 0; ; i++) {
-    //taskYIELD();  Replace with appropriate function
+    taskYIELD();
   } 
 }
 
 
 void task_supervisor(__unused void *params) {
     // Keep just in case
+
     while (1) {}
 }
 
